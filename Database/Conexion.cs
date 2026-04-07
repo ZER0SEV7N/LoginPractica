@@ -7,14 +7,12 @@ namespace LoginPractica.Database
         SqlConnection cn = null;
         SqlCommand cmd = null;
         SqlDataAdapter da = null;
-        SqlCommandBuilder cb = null;
 
         public Conexion(string sql)
         {
             cn = new SqlConnection(sql);
             cmd = new SqlCommand("", cn);
             da = new SqlDataAdapter(cmd);
-            cb = new SqlCommandBuilder(da);
         }
 
         internal void Setencia(string sql)

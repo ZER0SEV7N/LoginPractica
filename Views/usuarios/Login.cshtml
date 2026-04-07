@@ -1,0 +1,17 @@
+﻿@model LoginPractica.Models.Usuarios
+
+@{
+}
+
+<div>
+    <h4>Usuario</h4>
+    <hr />
+    <h4>@Model.nombre</h4>
+    <h4>@Model.apellido</h4>
+    <h4>@Model.dni</h4>
+    <h4>@Model.email</h4>
+</div>
+<div>
+    @Html.ActionLink("Logout", "cinestar") 
+    <a asp-action="Index">Logout</a>
+</div>

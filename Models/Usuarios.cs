@@ -22,5 +22,14 @@ namespace LoginPractica.Models
             email = dr["email"].ToString();
             pass = dr["pass"].ToString();
         }
+
+        public Usuarios(string nombre, string apellido, string dni, string email, string pass)
+        {
+            this.nombre = nombre;
+            this.apellido = apellido;
+            this.dni = dni;
+            this.email = email;
+            this.pass = pass;
+        }
     }
 }

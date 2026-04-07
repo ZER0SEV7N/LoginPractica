@@ -25,14 +25,12 @@ namespace LoginPractica.Controllers
         public IActionResult Login(Usuarios model)
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
-            if(usuario != null) {
-                return RedirectToAction("Dashboard", usuario);    
-            }
-            else
-            {
+            if(usuario == null) {
                 TempData["Alerta"] = "Correo o contreña incorrectos";
                 return RedirectToAction("Inicio");
             }
+
+            return RedirectToAction("Dashboard", usuario);
         }
 
         public IActionResult Dashboard(Usuarios usuario)

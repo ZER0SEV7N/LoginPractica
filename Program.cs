@@ -27,9 +27,29 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapControllers();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=usuarios}/{action=Inicio}/{id?}")
     .WithStaticAssets();
 
 app.Run();
+
+public class LoginRequest
+{
+    public string Email { get; set; }
+    public string Password { get; set; }
+}
+
+[HttpPost]
+public IActionResult login([FromBody] LoginRequest request)
+{
+    var usuarios = _daoUsuarios.login(request.Email, request.Password);
+    if (usuarios == null)
+    {
+        return NotFound();
+    }
+
+    return RedirectToAction("Inicio", "Usuarios");
+}

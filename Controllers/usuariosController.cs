@@ -18,9 +18,16 @@ namespace LoginPractica.Controllers
         }
 
 
-        public IActionResult Login()
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Login(Usuarios model)
         {
-            Usuarios usuario = _daoUsuarios.login(email: Request.Form["email"], pass: Request.Form["pass"]);
+            Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
+            return RedirectToAction("Dashboard");
+        }
+
+        public IActionResult Dashboard()
+        {
             return View();
         }
 
@@ -43,10 +50,9 @@ namespace LoginPractica.Controllers
         }
 
         //Registrar un nuevo usuario
-        public IActionResult Registrar( )
+        public IActionResult Registrar()
         {
             return View();
-
         }
     }
 }

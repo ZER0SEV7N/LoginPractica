@@ -30,8 +30,7 @@ namespace LoginPractica.datos
             var dt = _Conexion.getDatatable();
             if (dt.Rows.Count > 0)
                 return new Usuarios(dt.Rows[0]);
-            else
-                return null;
+            return null;
         }
     }
 }

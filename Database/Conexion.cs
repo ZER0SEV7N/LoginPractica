@@ -32,6 +32,7 @@ namespace LoginPractica.Database
         {
             if (cmd == null)
                 cmd = new SqlCommand();
+            cmd.Parameters.Clear();
 
             string paramName = "@p" + cmd.Parameters.Count;
             cmd.Parameters.AddWithValue(paramName, valor ?? DBNull.Value);

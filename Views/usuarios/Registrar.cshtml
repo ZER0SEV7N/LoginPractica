@@ -10,7 +10,8 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Registrar">
+        <form asp-action="Registro" method="post">
+            @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
                 <label class="control-label">Nombre</label>
@@ -35,10 +36,10 @@
             <div class="form-group">
                 <label class="control-label">Password</label>
                 <input asp-for="pass" class="form-control" type="password" />
-                <span asp-validation-for="email" class="hiding"></span>
+                <span asp-validation-for="pass" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <input type="submit" value="Crear" class="btn btn-primary" />
+                <input type="submit" value="registro" class="btn btn-primary" />
             </div>
         </form>
     </div>

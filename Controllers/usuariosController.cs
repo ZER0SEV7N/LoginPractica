@@ -24,12 +24,11 @@ namespace LoginPractica.Controllers
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
             if(usuario != null) {
-                return RedirectToAction("Dashboard");
-                
+                return RedirectToAction("Dashboard");    
             }
             else
             {
-                ViewBag.Error = "Correo o contreña incorrectos";
+                TempData["Alerta"] = "Correo o contreña incorrectos";
                 return RedirectToAction("Inicio");
             }
         }

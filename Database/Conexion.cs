@@ -19,7 +19,6 @@ namespace LoginPractica.Database
         {
             cmd.CommandText = sql;
             cmd.Parameters.Clear();
-            cmd.CommandType = CommandType.Text;
         }
 
         internal DataTable getDatatable()
@@ -32,9 +31,6 @@ namespace LoginPractica.Database
 
         internal void AgregarParametro(object valor)
         {
-            if (cmd == null)
-                cmd = new SqlCommand();
-
             string paramName = "@p" + cmd.Parameters.Count;
             cmd.Parameters.AddWithValue(paramName, valor ?? DBNull.Value);
         }

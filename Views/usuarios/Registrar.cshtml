@@ -15,34 +15,34 @@
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <div class="form-group">
                 <label class="control-label">Nombre</label>
-                <input asp-for="nombre" class="form-control" />
+                <input asp-for="nombre" class="form-control" required />
                 <span asp-validation-for="nombre" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label class="control-label">Apellido</label>
-                <input asp-for="apellido" class="form-control" />
+                <input asp-for="apellido" class="form-control" required />
                 <span asp-validation-for="apellido" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label class="control-label">DNI</label>
-                <input asp-for="dni" class="form-control" />
+                <input asp-for="dni" class="form-control" required />
                 <span asp-validation-for="dni" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label class="control-label">Email</label>
-                <input asp-for="email" class="form-control" type="email" />
+                <input asp-for="email" class="form-control" type="email" required />
                 <span asp-validation-for="email" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label class="control-label">Password</label>
-                <input asp-for="pass" class="form-control" type="password" />
+                <input asp-for="pass" class="form-control" type="password" required />
                 <span asp-validation-for="pass" class="text-danger"></span>
             </div>
             <div class="form-group">
-                @if (TempData["Message"] != null)
+                @if (TempData["Alerta"] != null)
                 {
                     <div class="alert alert-success">
-                        @TempData["Message"]
+                        @TempData["Alerta"]
                     </div>
                 }
                 <input type="submit" value="Registro" class="btn btn-primary" />

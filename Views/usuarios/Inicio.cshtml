@@ -4,19 +4,20 @@
     ViewData["Title"] = "Login Usuarios";
 }
 
-<h4>Login</h4>
+<h4>Login de usuarios</h4>
 <hr />
-<div class="row">
+<div class="mb-4">
     <div class="col-md-4">
         <form asp-action="Login" method="post">
             @Html.AntiForgeryToken()
             <div class="text-danger"></div>
-            <div class="form-group">
-                <label class="control-label"></label>
+            <div data-mdb-input-init class="form-outline mb-4">
+                
+                <label class="control-label">Email</label>
                 <input asp-for="email" class="form-control" type="email" required />
             </div>
-            <div class="form-group">
-                <label class="control-label"></label>
+            <div data-mdb-input-init class="form-outline mb-4">
+                <label class="control-label">Password</label>
                 <input asp-for="pass" class="form-control" type="password" required />
             </div>
             <div class="form-group">
@@ -27,12 +28,10 @@
                         @TempData["Alerta"]
                     </div>
                 }
-                <input type="submit" value="Login" class="btn btn-primary" />
+                <input type="submit" value="Login" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-block mb-4" />
+                <a href="@Url.Action("Registrar", "usuarios")">Registrar Nuevo Usuario</a>
+             
             </div>
         </form>
-        
-
-        <a href="@Url.Action("Registrar", "usuarios")">Registrar Nuevo Usuario</a>
-
     </div>
 </div>

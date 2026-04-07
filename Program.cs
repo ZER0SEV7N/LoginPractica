@@ -5,11 +5,12 @@ var cadena = builder.Configuration.GetConnectionString("CadenaSQL");
 builder.Services.AddSingleton<Conexion>(new Conexion(cadena));
 builder.Services.AddScoped<daoUsuarios>();
 
+//Funcionar como api
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
-app.UseSession();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

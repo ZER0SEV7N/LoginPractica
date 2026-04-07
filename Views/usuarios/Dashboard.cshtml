@@ -1,16 +1,15 @@
 ﻿@model LoginPractica.Models.Usuarios
 
 @{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div>
-    <h4>Usuario</h4>
-    <h4>@Model.nombre</h4>
-    <h4>@Model.apellido</h4>
+<div class="">
+    <h3>Bienvenido Usuario: </h3>
+    <h4>Usuario: @Model.nombre @Model.apellido</h4>
     <h4>@Model.dni</h4>
     <h4>@Model.email</h4>
 </div>
 <div>
-    @Html.ActionLink("Logout", "cinestar") 
-    <a asp-action="Index">Logout</a>
+    <a href="@Url.Action("logout", "usuarios")" class="btn-danger">Logout</a>
 </div>

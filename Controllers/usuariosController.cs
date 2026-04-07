@@ -3,9 +3,11 @@ using LoginPractica.datos;
 using LoginPractica.Models;
 namespace LoginPractica.Controllers
 {
+
     public class usuariosController : Controller
     {
         private readonly daoUsuarios _daoUsuarios;
+
 
         public usuariosController(daoUsuarios daoUsuarios)
         {
@@ -24,7 +26,7 @@ namespace LoginPractica.Controllers
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
             if(usuario != null) {
-                return RedirectToAction("Dashboard");    
+                return RedirectToAction("Dashboard", usuario);    
             }
             else
             {
@@ -33,9 +35,9 @@ namespace LoginPractica.Controllers
             }
         }
 
-        public IActionResult Dashboard()
+        public IActionResult Dashboard(Usuarios usuario)
         {
-            return View();
+            return View(usuario);
         }
 
         public IActionResult Logout()
@@ -54,7 +56,8 @@ namespace LoginPractica.Controllers
                 return RedirectToAction("Inicio");
             }
 
-            return View(model);
+            TempData["Alerta"] = "Error datos incorrectos";
+            return null;
         }
 
         //Registrar un nuevo usuario

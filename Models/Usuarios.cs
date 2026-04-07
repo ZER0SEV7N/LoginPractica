@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.Security.Cryptography;
 
 namespace LoginPractica.Models
 {
@@ -23,13 +24,12 @@ namespace LoginPractica.Models
             pass = dr["pass"].ToString();
         }
 
-        public Usuarios(string nombre, string apellido, string dni, string email, string pass)
+        public void EncriptarPass()
         {
-            this.nombre = nombre;
-            this.apellido = apellido;
-            this.dni = dni;
-            this.email = email;
-            this.pass = pass;
+            var shad256 = SHA256.Create();
+            var bytes = System.Text.Encoding.UTF8.GetBytes(pass);
+            var hash = shad256.ComputeHash(bytes);
+            pass = Convert.ToBase64String(hash);
         }
     }
 }

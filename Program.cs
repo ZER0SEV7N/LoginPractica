@@ -30,5 +30,4 @@ app.MapControllerRoute(
     pattern: "{controller=usuarios}/{action=Inicio}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();

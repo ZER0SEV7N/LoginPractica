@@ -19,11 +19,13 @@ namespace LoginPractica.Database
         {
             cmd.CommandText = sql;
             cmd.Parameters.Clear();
+            cmd.CommandType = CommandType.Text;
         }
 
         internal DataTable getDatatable()
         {
             DataTable dt = new DataTable();
+            da.SelectCommand = cmd;
             da.Fill(dt);
             return dt;
         }
@@ -32,10 +34,24 @@ namespace LoginPractica.Database
         {
             if (cmd == null)
                 cmd = new SqlCommand();
-            cmd.Parameters.Clear();
 
             string paramName = "@p" + cmd.Parameters.Count;
             cmd.Parameters.AddWithValue(paramName, valor ?? DBNull.Value);
+        }
+
+        internal void ejecutar()
+        {
+            try
+            {
+                if (cn.State == ConnectionState.Closed)
+                    cn.Open();
+                cmd.ExecuteNonQuery();
+            }
+            finally
+            {
+                if (cn.State == ConnectionState.Open)
+                    cn.Close();
+            }
         }
     }
 }

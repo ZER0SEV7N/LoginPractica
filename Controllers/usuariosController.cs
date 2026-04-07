@@ -23,7 +23,15 @@ namespace LoginPractica.Controllers
         public IActionResult Login(Usuarios model)
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
-            return RedirectToAction("Dashboard");
+            if(usuario != null) {
+                return RedirectToAction("Dashboard");
+                
+            }
+            else
+            {
+                ViewBag.Error = "Correo o contreña incorrectos";
+                return RedirectToAction("Inicio");
+            }
         }
 
         public IActionResult Dashboard()
@@ -37,6 +45,7 @@ namespace LoginPractica.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Registro(Usuarios model)
         {
             if(ModelState.IsValid)
@@ -45,8 +54,8 @@ namespace LoginPractica.Controllers
                 TempData["Alerta"] = "registro completado";
                 return RedirectToAction("Inicio");
             }
-            
-            return BadRequest("Te falta un campo por llenar");
+
+            return View(model);
         }
 
         //Registrar un nuevo usuario

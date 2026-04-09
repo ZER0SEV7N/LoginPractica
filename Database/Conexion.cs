@@ -15,12 +15,14 @@ namespace LoginPractica.Database
             da = new SqlDataAdapter(cmd);
         }
 
+        //Funcion para establecer la consulta SQL a ejecutar
         internal void Setencia(string sql)
         {
             cmd.CommandText = sql;
             cmd.Parameters.Clear();
         }
 
+        //Funcion para obtener un DataTable a partir de la consulta SQL
         internal DataTable getDatatable()
         {
             DataTable dt = new DataTable();
@@ -29,12 +31,14 @@ namespace LoginPractica.Database
             return dt;
         }
 
+        //Funcion para agregar parametros a los comandos SQL
         internal void AgregarParametro(object valor)
         {
             string paramName = "@p" + cmd.Parameters.Count;
             cmd.Parameters.AddWithValue(paramName, valor ?? DBNull.Value);
         }
 
+        //Funcion para ejecutar comandos que no devuelven resultados (INSERT, UPDATE, DELETE)
         internal void ejecutar()
         {
             try

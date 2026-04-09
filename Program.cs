@@ -2,14 +2,21 @@ using LoginPractica.datos;
 using LoginPractica.Database;
 var builder = WebApplication.CreateBuilder(args);
 var cadena = builder.Configuration.GetConnectionString("CadenaSQL");
-builder.Services.AddSingleton<Conexion>(new Conexion(cadena));
+builder.Services.AddScoped<Conexion>(provider => new Conexion(cadena));
 builder.Services.AddScoped<daoUsuarios>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 var app = builder.Build();
-app.UseSession();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -30,5 +37,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=usuarios}/{action=Inicio}/{id?}")
     .WithStaticAssets();
+
+app.MapControllers();
 
 app.Run();

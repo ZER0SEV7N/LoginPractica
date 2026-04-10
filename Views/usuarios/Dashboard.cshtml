@@ -1,16 +1,34 @@
-﻿@model LoginPractica.Models.Usuarios
-
+﻿@model Usuarios
 @{
+    ViewData["title"] = "Dashboard";
 }
 
-<div>
-    <h4>Usuario</h4>
-    <h4>@Model.nombre</h4>
-    <h4>@Model.apellido</h4>
-    <h4>@Model.dni</h4>
-    <h4>@Model.email</h4>
-</div>
-<div>
-    @Html.ActionLink("Logout", "cinestar") 
-    <a asp-action="Index">Logout</a>
+<div class="container d-flex justify-content-center align-items-center py-5" style="min-height: 80vh;">
+    <div class="col-md-8 col-lg-6">
+
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5 text-center">
+
+                <h2 class="fw-bolder text-primary mb-2">Panel de Control</h2>
+                <p class="text-muted small mb-4">Bienvenido a tu cuenta</p>
+
+                <div class="bg-light p-4 rounded-3 border mb-4 text-start">
+                    <h4 class="text-dark mb-3 text-center">¡Hola, <strong>@Model.nombre @Model.apellido</strong>!</h4>
+                    
+                    <hr />
+                    
+                    <p class="mb-1"><span class="fw-bold text-secondary">DNI:</span> @Model.dni</p>
+                    <p class="mb-1"><span class="fw-bold text-secondary">Correo:</span> @Model.email</p>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <a asp-controller="usuarios" asp-action="Logout" class="btn btn-danger btn-lg rounded-3 fw-bold shadow-sm">
+                        Cerrar Sesión
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 </div>

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using LoginPractica.datos;
 using LoginPractica.Models;
+using System.Text.Json;
 namespace LoginPractica.Controllers
 {
     public class usuariosController : Controller
@@ -23,23 +24,28 @@ namespace LoginPractica.Controllers
         [HttpGet]
         public IActionResult Dashboard()
         {
-            if (HttpContext.Session.GetInt32("UsuarioId") == null)
+            string usuarioJson = HttpContext.Session.GetString("Usuario");
+            if (string.IsNullOrEmpty(usuarioJson))
             {
                 TempData["Alerta"] = "Debes iniciar sesión para acceder al dashboard";
                 return RedirectToAction("Inicio");
             }
 
-            ViewBag.NombreUsuario = HttpContext.Session.GetString("UsuarioNombre");
-            return View();
+            Usuarios usuario = JsonSerializer.Deserialize<Usuarios>(usuarioJson);
+            return View(usuario);
         }
 
         //Registrar un nuevo usuario
         [HttpGet]
         public IActionResult Registrar()
         {
-            if (HttpContext.Session.GetString("UsuarioEmail") != null)
-                return RedirectToAction("Dashboard");
+            return View();
+        }
 
+        //Vista para cambiar contraseña
+        [HttpGet]
+        public IActionResult cambiarContrasena()
+        {
             return View();
         }
 
@@ -58,9 +64,8 @@ namespace LoginPractica.Controllers
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
             if(usuario != null) {
-                HttpContext.Session.SetInt32("UsuarioId", usuario.id);
-                HttpContext.Session.SetString("UsuarioEmail", usuario.email);
-                HttpContext.Session.SetString("UsuarioNombre", $"{usuario.nombre} {usuario.apellido}");
+                string usuarioJson = JsonSerializer.Serialize(usuario);
+                HttpContext.Session.SetString("Usuario", usuarioJson);
                 return RedirectToAction("Dashboard");    
             }
             else
@@ -78,32 +83,27 @@ namespace LoginPractica.Controllers
             if(ModelState.IsValid)
             {
                 _daoUsuarios.Registrar(model);
-                TempData["Alerta"] = "registro completado";
+                TempData["Alerta"] = "Registro completado exitosamente";
                 return RedirectToAction("Inicio");
             }
 
             return View("Registrar", model);
         }
 
-        //Vista para cambiar contraseña
-        [HttpGet]
-        public IActionResult cambiarContrasena()
-        {
-            return View();
-        }
+
 
         //Cambiar contraseña de usuario
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult cambiarContrasena(string email, string contrasenaActual, string contrasenaNueva)
+        public IActionResult cambiarContrasena(contrasenaViewModel model)
         {
-            if(email == null || contrasenaActual == null || contrasenaNueva == null)
+            if(model.email == null || model.passActual == null || model.passNueva == null)
             {
                 TempData["Alerta"] = "Todos los campos son obligatorios";
                 return RedirectToAction("cambiarContrasena");
             }
 
-            _daoUsuarios.CambiarContrasena(email, contrasenaActual, contrasenaNueva);
+            _daoUsuarios.CambiarContrasena(model.email, model.passActual, model.passNueva);
             TempData["Alerta"] = "Contraseña cambiada correctamente";
             return RedirectToAction("Inicio");
         }

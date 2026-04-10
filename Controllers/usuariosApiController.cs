@@ -67,7 +67,7 @@ namespace LoginPractica.Controllers
 
 
         //PATCH: api/cambiarContrasena
-        [HttpPatch("cambiarContrasena")]
+        [HttpPatch("recuperar")]
         public IActionResult cambiarContrasena([FromBody] contrasenaViewModel model)
         { 
             //Validar que se hayan proporcionado todos los datos necesarios

@@ -16,6 +16,17 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("CORS", app =>
+    {
+        app.AllowAnyOrigin()
+           .AllowAnyHeader()
+           .AllowAnyMethod();
+    });
+});
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -26,7 +37,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
@@ -38,6 +49,7 @@ app.MapControllerRoute(
     pattern: "{controller=usuarios}/{action=Inicio}/{id?}")
     .WithStaticAssets();
 
+app.UseCors("CORS");
 app.MapControllers();
 
 app.Run();

@@ -2,6 +2,7 @@
 using LoginPractica.datos;
 using LoginPractica.Models;
 using System.Text.Json;
+using LoginPractica.Servicios;
 namespace LoginPractica.Controllers
 {
     public class usuariosController : Controller
@@ -42,10 +43,23 @@ namespace LoginPractica.Controllers
             return View();
         }
 
-        //Vista para cambiar contraseña
+        //Vista para solicitar cambiar contraseña
         [HttpGet]
-        public IActionResult cambiarContrasena()
+        public IActionResult solicitarRecuperacion()
         {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult resetContrasena(string token)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                TempData["Alerta"] = "Token no válido";
+                return RedirectToAction("Inicio");
+
+            }
+            ViewBag.Token = token;
             return View();
         }
 
@@ -95,16 +109,53 @@ namespace LoginPractica.Controllers
         //Cambiar contraseña de usuario
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult cambiarContrasena(contrasenaViewModel model)
+        public IActionResult SolicitarRecuperacion(string email)
         {
-            if(model.email == null || model.passActual == null || model.passNueva == null)
+            if (string.IsNullOrEmpty(email))
             {
-                TempData["Alerta"] = "Todos los campos son obligatorios";
-                return RedirectToAction("cambiarContrasena");
+                TempData["Alerta"] = "Debes ingresar un correo electrónico";
+                return RedirectToAction("solicitarRecuperacion");
             }
 
-            _daoUsuarios.CambiarContrasena(model.email, model.passActual, model.passNueva);
-            TempData["Alerta"] = "Contraseña cambiada correctamente";
+            //Generar token de recuperación
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
+            DateTime expiracion = DateTime.Now.AddHours(1);
+            _daoUsuarios.TokenRecuperacion(email, token, expiracion);
+
+            //Enviar correo con enlace de recuperación
+            string link = Url.Action("resetContrasena", "usuarios", new { token = token }, Request.Scheme);
+            correoServicio servicio = new correoServicio();
+            bool enviado = servicio.EnviarCorreo(email, link);
+
+            if (!enviado)
+                TempData["Alerta"] = "Hubo un problema al enviar el correo, pero el token fue generado.";
+            
+            TempData["Alerta"] = "Se ha enviado un enlace de recuperación";
+            return RedirectToAction("solicitarRecuperacion");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult resetContrasena(string token, string passNueva)
+        {
+            //Validar que se hayan proporcionado todos los datos necesarios
+            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(passNueva))
+            {
+                TempData["Alerta"] = "Datos incompletos";
+                return RedirectToAction("Inicio");
+            }
+
+            //Cambiar la contraseña utilizando el token
+            bool resultado = _daoUsuarios.CambiarContrasena(token, passNueva);
+
+            //Mostrar mensaje según el resultado de la operación
+            if (!resultado)
+            {
+                TempData["Alerta"] = "Hubo un problema al cambiar la contraseña";
+                return RedirectToAction("Inicio");
+            }
+
+            TempData["Alerta"] = "Contraseña cambiada exitosamente";
             return RedirectToAction("Inicio");
         }
     }

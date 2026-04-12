@@ -9,7 +9,9 @@ create table usuarios (
 	apellido char(50) not null,
 	dni char(9) unique,
 	email char(50) unique,
-	pass char(64) not null
+	pass char(64) not null,
+	token char(10) null,
+	expireToken datetime null
 );
 GO
 
@@ -22,7 +24,7 @@ create procedure sp_registrar
 	@pass char(64)
 	AS Begin
 	DECLARE @hashedPass CHAR(64) = CONVERT(CHAR(64), HASHBYTES('SHA2_256', @pass),2);
-	insert usuarios values(@nombre, @apellido, @dni, @email, @hashedPass);
+	insert usuarios (nombre, apellido, dni, email, pass) values(@nombre, @apellido, @dni, @email, @hashedPass);
 	END
 Go
 
@@ -36,16 +38,32 @@ create procedure sp_login
 	end
 Go
 
--- Procedimiento para cambiarContraseña
-create procedure sp_cambiarContrasena
+-- Procedimiento para guardarToken y expiracion
+create procedure sp_guardarToken
 	@email char(50),
-	@pass char(64),
+	@token char(10),
+	@expiracion datetime
+AS Begin
+	UPDATE usuarios SET token = @token, expireToken = @expiracion WHERE email = @email;
+End
+GO
+
+-- Validar el link y cambiar contraseña
+CREATE PROCEDURE sp_resetContrasena
+	@token char(10),
 	@newPass char(64)
-	AS Begin
-	DECLARE @hashedOldPass CHAR(64) = CONVERT(CHAR(64), HASHBYTES('SHA2_256', @pass),2);
-	DECLARE @hashedNewPass CHAR(64) = CONVERT(CHAR(64), HASHBYTES('SHA2_256', @newPass),2);
-	UPDATE usuarios set pass = @hashedNewPass where email = @email and pass = @hashedOldPass;
-	end
+AS BEGIN
+	IF EXISTS (SELECT 1 FROM usuarios WHERE token = @token AND expiretoken > GETDATE())
+	BEGIN
+		DECLARE @hashedPass CHAR(64) = CONVERT(CHAR(64), HASHBYTES('SHA2_256', @newPass),2);
+		UPDATE usuarios SET pass = @hashedPass, token = NULL, expireToken = NULL WHERE token = @token;
+		SELECT CAST(1 AS BIT) AS Success
+	END
+	ELSE
+	BEGIN
+		SELECT CAST(0 AS BIT) AS Success;
+	END
+END
 GO
 
 -- Ejecutar procedimientos
@@ -60,9 +78,5 @@ EXEC sp_login
 	@email = 'example@gmail.com',
 	@pass = '123456';
 
-EXEC sp_cambiarContrasena
-	@email = 'example@gmail.com',
-	@pass = '123456',
-	@newPass = '123456789';
 
 -- TRUNCATE TABLE usuarios;

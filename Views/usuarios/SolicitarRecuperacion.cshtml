@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Recuperar Contraseña";
+}
+
+<div class="container d-flex justify-content-center align-items-center py-5" style="min-height: 80vh;">
+    <div class="col-md-8 col-lg-5">
+
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+
+                <div class="text-center mb-4">
+                    <h2 class="fw-bolder text-dark mb-2">Recuperar Acceso</h2>
+                    <p class="text-muted small">Ingresa tu correo para recibir un enlace de recuperación</p>
+                </div>
+
+                <form method="post" asp-action="SolicitarRecuperacion">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="form-floating mb-4">
+                        <input type="email" id="email" name="email" class="form-control rounded-3" placeholder="ejemplo@correo.com" required />
+                        <label for="email" class="text-muted">Correo Electrónico</label>
+                    </div>
+
+                    <div class="d-grid mt-2">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-3 fw-bold shadow-sm">
+                            Enviar enlace
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="my-4 text-muted opacity-25" />
+
+                <div class="text-center small">
+                    <a href="@Url.Action("Inicio", "usuarios")" class="text-decoration-none fw-bold text-secondary">Volver al Login</a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        @if (TempData["Alerta"] != null)
+        {
+                var mensaje = TempData["Alerta"].ToString();
+                var icono = mensaje.ToLower().Contains("enviado") || mensaje.ToLower().Contains("generado") ? "success" : "warning";
+            
+                <text>
+                    Swal.fire({
+                        title: 'Aviso',
+                        text: '@Html.Raw(mensaje)',
+                        icon: '@icono',
+                        confirmButtonColor: '#0d6efd',
+                        confirmButtonText: 'Aceptar'
+                    });
+                </text>
+        }
+    </script>
+}

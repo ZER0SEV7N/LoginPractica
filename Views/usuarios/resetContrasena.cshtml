@@ -1,0 +1,51 @@
+﻿@model LoginPractica.Models.Usuarios
+@{
+    ViewData["Title"] = "Nueva Contraseña";
+}
+
+<div class="container d-flex justify-content-center align-items-center py-5" style="min-height: 80vh;">
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bolder text-dark mb-2">Restablecer Clave</h2>
+                    <p class="text-muted small">Crea una nueva contraseña para tu cuenta</p>
+                </div>
+
+                <form method="post" asp-action="resetContrasena">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="token" value="@ViewBag.Token" />
+
+                    <div class="form-floating mb-4">
+                        <input type="password" id="passNueva" name="passNueva" class="form-control rounded-3" placeholder="Nueva Contraseña" required minlength="6" />
+                        <label for="passNueva" class="text-muted">Nueva Contraseña</label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg rounded-3 fw-bold shadow-sm">
+                            Actualizar Contraseña
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        @if (TempData["Alerta"] != null)
+        {
+            <text>
+            Swal.fire({
+                title: 'Atención',
+                text: '@Html.Raw(TempData["Alerta"])',
+                icon: 'warning',
+                confirmButtonColor: '#0d6efd'
+            });
+            </text>
+        }
+    </script>
+}

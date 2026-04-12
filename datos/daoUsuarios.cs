@@ -36,15 +36,30 @@ namespace LoginPractica.datos
             return null;
         }
 
-        //Cambiar contraseña de usuario
-        public void CambiarContrasena(string email, string contrasenaActual, string nuevaContrasena)
+        //Crear el token de recuperacion temporal
+        public void TokenRecuperacion(string email, string token, DateTime expiracion)
         {
-            _Conexion.Setencia($"sp_cambiarContrasena @p0, @p1, @p2");
+            _Conexion.Setencia($"sp_guardarToken @p0, @p1, @p2");
             _Conexion.AgregarParametro(email);
-            _Conexion.AgregarParametro(contrasenaActual);
-            _Conexion.AgregarParametro(nuevaContrasena);
+            _Conexion.AgregarParametro(token);
+            _Conexion.AgregarParametro(expiracion);
             _Conexion.ejecutar();
+        }
 
+        //Cambiar contraseña de usuario
+        public bool CambiarContrasena(string token, string nuevaContrasena)
+        {
+            _Conexion.Setencia($"sp_resetContrasena @p0, @p1");
+            _Conexion.AgregarParametro(token);
+            _Conexion.AgregarParametro(nuevaContrasena);
+            var dt = _Conexion.getDatatable();
+
+            //Devolver true si el procedimiento devuelve un success
+            if (dt.Rows.Count > 0)
+                return Convert.ToBoolean(dt.Rows[0]["Success"]);
+            
+
+            return false;
         }
     }
 }

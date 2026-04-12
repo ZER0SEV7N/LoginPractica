@@ -67,32 +67,7 @@ namespace LoginPractica.Controllers
 
 
         //PATCH: api/cambiarContrasena
-        [HttpPatch("recuperar")]
-        public IActionResult cambiarContrasena([FromBody] contrasenaViewModel model)
-        { 
-            //Validar que se hayan proporcionado todos los datos necesarios
-            if (model.email == null || model.passActual == null || model.passNueva == null)
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "Faltan datos"
-                });
-
-            //Validar que la contraseña nueva no sea igual a la actual
-            if (model.passActual == model.passNueva)
-                return BadRequest(new
-                {
-                    success = false,
-                    message = "La contraseña nueva no puede ser igual a la actual"
-                });
-
-            _daoUsuarios.CambiarContrasena(model.email, model.passActual, model.passNueva);
-
-            return Ok(new
-            {
-                success = true,
-                message = "Contraseña cambiada"
-            });
-        }
+        
+        
     }
 }

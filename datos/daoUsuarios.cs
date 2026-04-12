@@ -37,13 +37,14 @@ namespace LoginPractica.datos
         }
 
         //Crear el token de recuperacion temporal
-        public void TokenRecuperacion(string email, string token, DateTime expiracion)
+        public bool TokenRecuperacion(string email, string token, DateTime expiracion)
         {
             _Conexion.Setencia($"sp_guardarToken @p0, @p1, @p2");
             _Conexion.AgregarParametro(email);
             _Conexion.AgregarParametro(token);
             _Conexion.AgregarParametro(expiracion);
-            _Conexion.ejecutar();
+            int filas = _Conexion.ejecutar();
+            return filas > 0;
         }
 
         //Cambiar contraseña de usuario
@@ -57,8 +58,7 @@ namespace LoginPractica.datos
             //Devolver true si el procedimiento devuelve un success
             if (dt.Rows.Count > 0)
                 return Convert.ToBoolean(dt.Rows[0]["Success"]);
-            
-
+           
             return false;
         }
     }

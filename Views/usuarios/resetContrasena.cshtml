@@ -38,11 +38,14 @@
     <script>
         @if (TempData["Alerta"] != null)
         {
+            var mensaje = TempData["Alerta"].ToString();
+            var icono = mensaje.ToLower().Contains("exitosamente") ? "success" : "warning";
+
             <text>
             Swal.fire({
                 title: 'Atención',
-                text: '@Html.Raw(TempData["Alerta"])',
-                icon: 'warning',
+                text: '@Html.Raw(mensaje)',
+                icon: '@icono',
                 confirmButtonColor: '#0d6efd'
             });
             </text>

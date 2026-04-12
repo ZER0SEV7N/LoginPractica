@@ -77,16 +77,13 @@ namespace LoginPractica.Controllers
         public IActionResult Login(Usuarios model)
         {
             Usuarios usuario = _daoUsuarios.login(email: model.email, pass: model.pass);
-            if(usuario != null) {
-                string usuarioJson = JsonSerializer.Serialize(usuario);
-                HttpContext.Session.SetString("Usuario", usuarioJson);
-                return RedirectToAction("Dashboard");    
-            }
-            else
-            {
+            if(usuario == null) {
                 TempData["Alerta"] = "Correo o contreña incorrectos";
                 return RedirectToAction("Inicio");
             }
+            string usuarioJson = JsonSerializer.Serialize(usuario);
+            HttpContext.Session.SetString("Usuario", usuarioJson);
+            return RedirectToAction("Dashboard");
         }
 
         //Registrar un nuevo usuario
@@ -104,8 +101,6 @@ namespace LoginPractica.Controllers
             return View("Registrar", model);
         }
 
-
-
         //Cambiar contraseña de usuario
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -120,17 +115,19 @@ namespace LoginPractica.Controllers
             //Generar token de recuperación
             string token = Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
             DateTime expiracion = DateTime.Now.AddHours(1);
-            _daoUsuarios.TokenRecuperacion(email, token, expiracion);
+            bool correoExiste = _daoUsuarios.TokenRecuperacion(email, token, expiracion);
 
             //Enviar correo con enlace de recuperación
-            string link = Url.Action("resetContrasena", "usuarios", new { token = token }, Request.Scheme);
-            correoServicio servicio = new correoServicio();
-            bool enviado = servicio.EnviarCorreo(email, link);
+            if (correoExiste)
+            {
+                string link = Url.Action("resetContrasena", "usuarios", new { token = token }, Request.Scheme);
+                correoServicio servicio = new correoServicio();
+                servicio.EnviarCorreo(email, link);
+            } 
 
-            if (!enviado)
-                TempData["Alerta"] = "Hubo un problema al enviar el correo, pero el token fue generado.";
-            
-            TempData["Alerta"] = "Se ha enviado un enlace de recuperación";
+            string alerta = correoExiste ? "Se ha enviado un enlace de recuperación" : "No se encontró una cuenta asociada a ese correo";
+
+            TempData["Alerta"] = alerta;
             return RedirectToAction("solicitarRecuperacion");
         }
 

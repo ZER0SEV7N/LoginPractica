@@ -39,13 +39,13 @@ namespace LoginPractica.Database
         }
 
         //Funcion para ejecutar comandos que no devuelven resultados (INSERT, UPDATE, DELETE)
-        internal void ejecutar()
+        internal int ejecutar()
         {
             try
             {
                 if (cn.State == ConnectionState.Closed)
                     cn.Open();
-                cmd.ExecuteNonQuery();
+                return cmd.ExecuteNonQuery();
             }
             finally
             {

@@ -8,11 +8,13 @@ document.addEventListener('DOMContentLoaded', () => {
         LoginUsuario();
     else if(ruta === '/registrar.html')
         RegistrarUsuario();
-    else if (ruta === '/recuperar.html')
-        RecuperarContrasena();
     else if (ruta === '/dashboard.html') 
-        cargarDashboard();
-    
+        CargarDashboard();
+    else if (ruta === '/recuperar.html')
+        SolicitarRecuperacion();
+    else if (ruta === '/resetcontrasena.html')
+        ResetContrasena();
+
     //Funcion para login de usuario
     function LoginUsuario() {
         const formLogin = document.getElementById('formLogin');
@@ -33,12 +35,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await res.json();
 
                 if (res.ok) {
-                    alert('Inicio de sesión exitoso');
+                    alert(data.message);
                     localStorage.setItem('sesion', JSON.stringify(data.data));
                     //Redirigir a la página principal o dashboard
                     window.location.href = 'dashboard.html';
                 } else {
-                    alert(data.message || 'Error al iniciar sesión. Por favor, verifica tus credenciales e intenta nuevamente.');
+                    alert(data.message);
                 }
                 
             } catch (error) {
@@ -49,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     //Funcion para cargar datos del dashboard
-    function cargarDashboard() {
+    function CargarDashboard() {
         const usuario = JSON.parse(localStorage.getItem('sesion'));
         if(!usuario) {
             alert('No has iniciado sesión. Redirigiendo al inicio de sesión...');
@@ -92,10 +94,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
                 const data = await res.json();
                 if (res.ok) {
-                    alert('Registro exitoso');
+                    alert(data.message);
                     //Redirigir a la página de inicio de sesión
                     window.location.href = 'index.html';
-                } 
+                } else 
+                    alert(data.message);
+                
 
             } catch (error) {
                 alert('Error del sistema');
@@ -104,32 +108,73 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function RecuperarContrasena() {
+    function SolicitarRecuperacion() {
         const formRecuperar = document.getElementById('formRecuperar');
-        
+        if(!formRecuperar) return;
+
         formRecuperar.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
-            const passActual = document.getElementById('passActual').value;
-            const passNueva = document.getElementById('passNueva').value;
 
             try {
-                const res = await fetch(`${API_URL}/recuperar`, {
-                    method: 'PATCH',
+                const res = await fetch(`${API_URL}/solicitarRecuperacion`, {
+                    method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ email, passActual, passNueva })
+                    body: JSON.stringify({ email: email })
                 })
                 const data = await res.json();
                 if (res.ok) {
-                    alert('Contraseña actualizada exitosamente');
+                    alert(data.message);
+                    document.getElementById('email').value = ''; 
                     //Redirigir a la página de inicio de sesión
                     window.location.href = 'index.html';
+                } else {
+                    alert(data.message);
                 }
             } catch (error) {
                 alert('Error del sistema');
                 console.error('Error al recuperar contraseña:', error);
+            }
+        });
+    }
+
+    function ResetContrasena() {
+        const formReset = document.getElementById('formReset');
+        if(!formReset) return;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        if (!token) {
+            alert('Enlace inválido o sin autorización. Serás redirigido.');
+            window.location.href = 'index.html';
+            return;
+        }
+
+        formReset.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const passNueva = document.getElementById('passNueva').value;
+
+            try{
+                const res = await fetch(`${API_URL}/resetContrasena`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ token: token, passNueva: passNueva })
+                });
+                const data = await res.json();
+                if(res.ok){
+                    alert(data.message);
+                    //Redirigir a la página de inicio de sesión
+                    window.location.href = 'index.html';
+                } else
+                    alert(data.message);
+            } catch (error) {
+                alert('Error del sistema');
+                console.error('Error al resetear contraseña:', error);
             }
         });
     }

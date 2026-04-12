@@ -1,7 +1,9 @@
 ﻿using LoginPractica.datos;
 using LoginPractica.Models;
 using Microsoft.AspNetCore.Identity.Data;
+using LoginPractica.Servicios;
 using Microsoft.AspNetCore.Mvc;
+using LoginPractica.Models.Dto;
 
 namespace LoginPractica.Controllers
 {
@@ -16,7 +18,7 @@ namespace LoginPractica.Controllers
             _daoUsuarios = daoUsuarios;
         }
 
-        // POST api/Registrar
+        // POST api/usuariosApi/registrar
         [HttpPost("registrar")]
         public IActionResult register([FromBody] Usuarios usuario)
         {
@@ -36,7 +38,7 @@ namespace LoginPractica.Controllers
             });
         }
 
-        //POST: api/Login
+        //POST: api/usuariosApi/Login
         [HttpPost("login")]
         public IActionResult login([FromBody] LoginRequest request)
         {
@@ -65,9 +67,48 @@ namespace LoginPractica.Controllers
             });
         }
 
+        //POST: api/usuariosApi/solicitarRecuperacion
+        [HttpPost("solicitarRecuperacion")]
+        public IActionResult solicitarRecuperacion([FromBody] RecuperacionRequest request)
+        {
 
-        //PATCH: api/cambiarContrasena
-        
-        
+            //Generar token de recuperación
+            string token = Guid.NewGuid().ToString("N").Substring(0, 10).ToUpper();
+            DateTime expiracion = DateTime.Now.AddHours(1);
+            bool correoExiste = _daoUsuarios.TokenRecuperacion(request.email, token, expiracion);
+            if (correoExiste)
+            {
+                string link = $"http://127.0.0.1:5500/resetContrasena.html?token={token}";
+                correoServicio servicio = new correoServicio();
+                servicio.EnviarCorreo(request.email, link);
+            }
+            string message = correoExiste ? "Se ha enviado un enlace de recuperación a tu bandeja." : "Error al enviar correo, revise la configuracion SMTP";
+
+            if (!correoExiste)
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Correo no válido"
+                });
+
+            return Ok(new { success = true, 
+                message
+            });
+        }
+
+        //POST: api/usuariosApi/resetContrasena
+        [HttpPost("resetContrasena")]
+        public IActionResult ResetContrasena([FromBody] ResetearRequest request)
+        {
+            if (string.IsNullOrEmpty(request.token) || string.IsNullOrEmpty(request.passNueva))
+                return BadRequest(new { success = false, message = "Faltan datos obligatorios." });
+
+            bool exito = _daoUsuarios.CambiarContrasena(request.token, request.passNueva);
+
+            if (!exito)
+                return BadRequest(new { success = false, message = "El enlace de recuperación es inválido o ha expirado." });
+                
+            return Ok(new { success = true, message = "Contraseña actualizada correctamente. Ya puedes iniciar sesión." });
+        }
     }
 }
